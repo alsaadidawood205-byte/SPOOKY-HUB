@@ -1,0 +1,192 @@
+--[[
+    S҉P҉O҉O҉K҉I҉ ҉H҉U҉B҉ v2.3
+    المميزات: تشغيل فونك، تخريب (قتل بالسفينة)، فلنق، نسخ سكنات، أجسام
+    الواجهة: Rayfield UI Library
+]]
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local Workspace = game:GetService("Workspace")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local lp = Players.LocalPlayer
+
+-- [ تحميل Rayfield ]
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+
+local Window = Rayfield:CreateWindow({
+   Name = " S҉P҉O҉O҉K҉I҉ ҉H҉U҉B҉ v2.3",
+   LoadingTitle = "جاري تحميل S҉P҉O҉O҉K҉I҉ ҉H҉U҉B҉...",
+   LoadingSubtitle = "By Spooki",
+   ConfigurationSaving = {
+      Enabled = true,
+      FolderName = "SpookiHub",
+      FileName = "SpookiConfig"
+   }
+})
+
+-- [ نظام الـ RP الملون ]
+pcall(function()
+    local RE = ReplicatedStorage:WaitForChild("RE", 2)
+    if RE then
+        local NameTextEvent = RE:WaitForChild("1RPNam1eTex1t", 2)
+        local NameColorEvent = RE:WaitForChild("1RPNam1eColo1r", 2)
+        
+        NameTextEvent:FireServer("RolePlayName", "S҉P҉O҉O҉K҉I҉ ҉H҉U҉B҉")
+        NameTextEvent:FireServer("RolePlayBio", "تحديث قريبا..")
+        
+        task.spawn(function()
+            local hue = 0
+            while true do
+                hue = (hue + 0.01) % 1
+                local color = Color3.fromHSV(hue, 1, 1)
+                pcall(function()
+                    NameColorEvent:FireServer("PickingRPNameColor", color)
+                    NameColorEvent:FireServer("PickingRPBioColor", color)
+                end)
+                task.wait(0.05)
+            end
+        end)
+    end
+end)
+
+-- ═══════════════════════════════════════
+-- تبويب أغاني الفونك
+-- ═══════════════════════════════════════
+local MusicTab = Window:CreateTab("اغاني الفونك", 4483362458)
+
+local function playMusic(soundId)
+    pcall(function()
+        local args1 = {[1] = "SkateBoard"}
+        ReplicatedStorage.RE:FindFirstChild("1NoMoto1rVehicle1s"):FireServer(unpack(args1))
+        task.wait(0.3)
+        local args2 = {[1] = "PickingScooterMusicText", [2] = tostring(soundId)}
+        ReplicatedStorage.RE:FindFirstChild("1NoMoto1rVehicle1s"):FireServer(unpack(args2))
+    end)
+end
+
+MusicTab:CreateInput({
+    Name = "ادخل كود الاغنية",
+    PlaceholderText = "هنا",
+    Callback = function(value) playMusic(value) end
+})
+
+local songs = {
+    {"افخم فونك", "17647322226"}, {"فونك غضب", "115859025716354"}, {"فونك 5x30", "73966367524216"},
+    {"فونك عالمي", "76578817848504"}, {"فونك تيك توك", "93218265275853"}, {"فونك ممتاز", "102402883551679"}
+}
+for _, s in ipairs(songs) do
+    MusicTab:CreateButton({ Name = s[1], Callback = function() playMusic(s[2]) end })
+end
+
+-- ═══════════════════════════════════════
+-- تبويب التخريب (Kill System)
+-- ═══════════════════════════════════════
+local KillTab = Window:CreateTab("التخريب", 4483362458)
+local killTarget = nil
+
+KillTab:CreateSection("قتل بالسفينة")
+
+KillTab:CreateInput({
+    Name = "اكتب اسم الضحية",
+    PlaceholderText = "اكتب الاسم هنا...",
+    Callback = function(text)
+        for _, p in pairs(Players:GetPlayers()) do
+            if p.Name:lower():find(text:lower()) and p ~= lp then
+                killTarget = p.Name
+                Rayfield:Notify({ Title = "التخريب", Content = "تم تحديد: " .. p.Name, Duration = 3 })
+                return
+            end
+        end
+        killTarget = nil
+    end
+})
+
+KillTab:CreateButton({
+    Name = "اقتل اللاعب بالسفينة",
+    Callback = function()
+        if not killTarget then Rayfield:Notify({ Title = "خطأ", Content = "حدد ضحية أولاً!" }) return end
+        
+        task.spawn(function()
+            pcall(function()
+                local char = lp.Character
+                local hrp = char.HumanoidRootPart
+                local originalPos = hrp.Position
+
+                hrp.CFrame = CFrame.new(634.18, -4.00, 1839.65)
+                task.wait(0.5)
+                ReplicatedStorage.RE:WaitForChild("1Ca1r"):FireServer("PickingBoat", "MilitaryBoatFree")
+
+                task.wait(1)
+                local vehicle = workspace.Vehicles:FindFirstChild(lp.Name .. "Car")
+                if vehicle then
+                    local targetPlayer = Players:FindFirstChild(killTarget)
+                    local targetPos = targetPlayer.Character.HumanoidRootPart.Position
+                    
+                    vehicle:SetPrimaryPartCFrame(CFrame.new(targetPos + Vector3.new(0, -2, 0)))
+                    hrp.CFrame = CFrame.new(targetPos + Vector3.new(0, 5, 0))
+
+                    local crazyStart = tick()
+                    while tick() - crazyStart < 2 do
+                        vehicle:SetPrimaryPartCFrame(CFrame.new(targetPos + Vector3.new(math.random(-5,5), -2, math.random(-5,5))))
+                        task.wait(0.05)
+                    end
+                    vehicle:Destroy()
+                end
+                hrp.CFrame = CFrame.new(originalPos)
+                Rayfield:Notify({ Title = "التخريب", Content = "تم التنفيذ!", Duration = 3 })
+            end)
+        end)
+    end
+})
+
+-- ═══════════════════════════════════════
+-- تبويب الفلنق
+-- ═══════════════════════════════════════
+local FlingTab = Window:CreateTab(" الفلنق", 4483362458)
+local selectedFlingPlayer = nil
+
+FlingTab:CreateButton({
+    Name = "اخذ الكنبة",
+    Callback = function()
+        ReplicatedStorage.RE:FindFirstChild("1Too1l"):InvokeServer("PickingTools", "Couch")
+    end
+})
+
+FlingTab:CreateInput({
+    Name = "اسم الضحية للفلنق",
+    Callback = function(text)
+        for _, p in pairs(Players:GetPlayers()) do
+            if p.Name:lower():find(text:lower()) and p ~= lp then selectedFlingPlayer = p end
+        end
+    end
+})
+
+FlingTab:CreateToggle({
+    Name = "فلنق الكنبة",
+    Callback = function(state)
+        getgenv().flingloop = state
+        if state and selectedFlingPlayer then
+            task.spawn(function()
+                while getgenv().flingloop do
+                    pcall(function()
+                        local hrp = lp.Character.HumanoidRootPart
+                        local tRoot = selectedFlingPlayer.Character.HumanoidRootPart
+                        hrp.CFrame = tRoot.CFrame * CFrame.Angles(math.random(0,360), 0, 0)
+                        hrp.Velocity = Vector3.new(9e7, 9e7, 9e7)
+                    end)
+                    task.wait()
+                end
+            end)
+        end
+    end
+})
+
+-- ═══════════════════════════════════════
+-- الأجسام وسكنات
+-- ═══════════════════════════════════════
+local BodyTab = Window:CreateTab(" الأجسام", 4483362458)
+BodyTab:CreateButton({ Name = "جسم عملاق", Callback = function() ReplicatedStorage.RE:FindFirstChild("1Avata1rOrigina1l"):FireServer("CharacterChange", {15,15,15,15,15,15}, "YinHub") end })
+BodyTab:CreateButton({ Name = "ارجاع طبيعي", Callback = function() ReplicatedStorage.RE:FindFirstChild("1Avata1rOrigina1l"):FireServer("CharacterChange", {1,1,1,1,1,1}, "YinHub") end })
+
+Rayfield:Notify({ Title = "S҉P҉O҉O҉K҉I҉ ҉H҉U҉B҉", Content = "تم إضافة تبويب التخريب بنجاح!", Duration = 5 })
+
